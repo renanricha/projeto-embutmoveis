@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Monte seu projeto Embutmóveis</title>
+<meta name="claude:search" content="Planejador de móveis modulados em 3D da Embutmóveis. O cliente informa as medidas do ambiente ou desenha as paredes em qualquer formato, encaixa os módulos do catálogo nas paredes, cria módulos com medidas especiais, vê a lista com preços e um orçamento estimado, e envia o pedido ao representante pelo WhatsApp. Simulador de cozinha, dormitório, closet e banheiro.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1416);--ink:light-dark(#241a1d,#f2eaea);--mut:light-dark(#695b5f,#b5a5a8);--line:light-dark(#e2dadb,#3a2e31);--soft:light-dark(#f6f2f1,#251c1f);--brand:light-dark(#5b1d2a,#3f141e);--acc:light-dark(#a3182f,#ff8b9b);--btn:#a3182f;--stage:light-dark(#dcd5d1,#2a2225);--bad:light-dark(#fff0cf,#46360f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Montserrat,system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:40px;padding:6px 12px}
+button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+button.pri,a.pri{background:var(--btn);border:1px solid var(--btn);color:#fff;font-weight:600;border-radius:8px;min-height:46px;padding:10px 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:42px;padding:6px 10px;width:100%;font-size:16px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3,p{margin:0}h2{font-size:17px;font-weight:700}h3{font-size:14px;font-weight:700}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--brand);color:#fff;display:flex;align-items:center;gap:10px 18px;padding:10px 16px;flex-wrap:wrap}
+header h1{font-size:19px;font-weight:700;margin-right:auto}header h1 span{font-weight:400;display:block;font-size:13px}
+header button{background:transparent;color:#fff;border-color:#ffffff66}
+main{flex:1;min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr) 340px}
+aside{overflow-y:auto;padding:14px;min-height:0}#cat{border-right:1px solid var(--line)}#lado{border-left:1px solid var(--line);display:flex;flex-direction:column;gap:18px}
+#palco{position:relative;background:var(--stage);overflow:hidden}
+#palco canvas,#palco svg.vista{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#vistas{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:4px;z-index:2;overflow-x:auto;width:max-content;max-width:calc(100% - 24px);background:var(--bg);padding:4px;border-radius:10px}
+#vistas button{border:0;flex:none;min-height:36px}#vistas [aria-pressed=true],.chips [aria-pressed=true]{background:var(--btn);color:#fff;border-color:var(--btn)}
+@media(max-width:600px){#dica{font-size:13px!important;padding:3px 8px!important;bottom:6px!important}#toast{width:88vw;text-align:center}}#dica{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);background:var(--bg);border-radius:8px;padding:6px 12px;font-size:13px;z-index:2;pointer-events:none}
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:30;max-width:90vw;font-weight:500}
+#abas{display:none}
+.busca{display:grid;gap:8px;margin-bottom:12px;position:sticky;top:-14px;background:var(--bg);padding:14px 0 8px;margin-top:-14px;z-index:1}
+.prod{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;width:100%;text-align:left;padding:8px;margin-bottom:8px;align-items:center}
+.prod svg{width:58px;height:58px}.prod b{font-weight:600;font-size:14px;display:block;line-height:1.25}.prod small{color:var(--mut);font-size:13px}
+</style>
+<header><h1>Embutmóveis<span>Monte seu projeto. Atendimento: representante Renan Richa</span></h1>
+<button id="bAmb">Ambiente</button><button id="bDes" aria-label="Desfazer">Desfazer</button><button id="bRef" aria-label="Refazer">Refazer</button><button id="bCod">Salvar ou abrir</button></header>
+<nav id="abas" class="chips"><button data-a="cat">Módulos</button><button data-a="lado">Orçamento</button></nav>
+<main>
+<aside id="cat"><div class="busca"><select id="fCat" aria-label="Categoria"></select><input id="fTxt" type="search" placeholder="Buscar módulo" aria-label="Buscar módulo"><button id="bEsp" style="border-color:var(--acc);color:var(--acc);font-weight:600">Criar módulo especial</button></div><div id="lista"></div></aside>
+<section id="palco" aria-label="Ambiente"><div id="vistas"></div><svg class="vista" id="svg" hidden></svg><div id="dica"></div></section>
+<style>
+.box{border-top:1px solid var(--line);padding-top:16px}#ins{background:var(--soft);border-radius:12px;padding:14px;display:grid;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:38px;padding:4px 10px;font-size:14px}
+.cor{display:flex;flex-wrap:wrap;gap:8px}.cor button{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line)}.cor [aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+.par,.tres{align-items:end}.par{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.lin{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lin small{grid-column:2;color:var(--mut);font-size:13px}.lin b{font-weight:600;font-variant-numeric:tabular-nums}
+.lin .q{color:var(--acc);font-weight:700}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-top:12px;flex-wrap:wrap}.tot strong{font-size:29px;line-height:1.1;font-variant-numeric:tabular-nums}
+.aviso{background:var(--bad);border-radius:10px;padding:12px;font-size:14px}.aviso b{display:block}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:22px;width:min(560px,calc(100vw - 24px));max-height:92vh;overflow:auto}dialog::backdrop{background:#1a0d11a6}
+dialog form,dialog .g{display:grid;gap:14px}dialog h2{font-size:23px;line-height:1.15}.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.abert{display:grid;grid-template-columns:1.1fr 1.1fr 1fr 1fr auto;gap:6px;align-items:end;margin-bottom:8px}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}.chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14px}.chk input{width:22px;height:22px;min-height:0;flex:none}
+#dSvg{width:100%;height:min(44vh,360px);border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:crosshair;background:#fbf9f7;display:block}.passo{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,46px);gap:6px;margin-top:6px}.passo button{padding:0;font-size:20px;min-height:44px}#dMed .tres{margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+#previa{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:12px;border-radius:8px;font-size:13px;max-height:190px;overflow:auto}
+svg.vista text{font:600 11px Montserrat,sans-serif;fill:var(--ink)}
+@media(max-width:1080px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(260px,46vh) minmax(0,1fr)}#palco{grid-row:1}#cat,#lado{grid-row:2;border:0}#abas{display:flex;order:3;padding:8px 12px;border-top:1px solid var(--line)}#abas button{flex:1;min-height:46px;font-weight:600}body[data-aba=cat] #lado,body[data-aba=lado] #cat{display:none}#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 8px}main{order:2}header{order:1}}
+@media(max-width:600px){header{padding:8px 12px;gap:6px}header h1{width:100%;font-size:17px}header button{flex:1;padding:4px 6px;font-size:13px}.abert{grid-template-columns:1fr 1fr}dialog{padding:16px}}
+</style>
+<aside id="lado">
+<section id="ins" hidden></section>
+<section><h2>Orçamento estimado</h2><div id="orc"></div></section></aside></main>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="dAmb"><div class="g"><h2>Como é o ambiente?</h2>
+<div class="chips" id="aModo"><button type="button" data-o="ret">Retangular, por medidas</button><button type="button" data-o="des">Desenhar as paredes</button></div>
+<div id="aRet" class="g"><p>Meça de parede a parede, em centímetros.</p><div class="tres"><label>Largura do piso<input id="aW" type="number" inputmode="numeric" min="100" max="1200"></label><label>Comprimento do piso<input id="aD" type="number" inputmode="numeric" min="100" max="1200"></label></div></div>
+<div id="aDes" class="g" hidden><p id="dMsg"></p><svg id="dSvg" role="img" aria-label="Desenho das paredes"></svg>
+<div id="dPasso"><h3>Ou digite a próxima parede</h3><div class="passo"><input id="dCm" type="number" inputmode="numeric" placeholder="cm" aria-label="Comprimento em cm"><button type="button" data-d="0,-1" aria-label="Para cima">↑</button><button type="button" data-d="0,1" aria-label="Para baixo">↓</button><button type="button" data-d="-1,0" aria-label="Para a esquerda">←</button><button type="button" data-d="1,0" aria-label="Para a direita">→</button></div></div>
+<div class="chips"><button type="button" id="dFe" style="border-color:var(--acc);color:var(--acc);font-weight:600">Fechar contorno</button><button type="button" id="dVo">Apagar última linha</button><button type="button" id="dLi">Limpar</button><button type="button" id="dElle">Começar com um L</button></div><div id="dMed"></div></div>
+<div class="tres"><label>Altura da parede<input id="aH" type="number" inputmode="numeric" min="200" max="500"></label><label>Base dos inferiores<input id="aB" type="number" inputmode="numeric" min="0" max="30"></label></div>
+<div id="aPJ"><h3>Portas e janelas</h3><p style="font-size:13px;color:var(--mut);margin:2px 0 10px">Os módulos não ocupam o lugar delas. A distância conta a partir do canto esquerdo, olhando a parede de dentro.</p><div id="aAb"></div><div class="chips"><button id="aP" type="button">Adicionar porta</button><button id="aJ" type="button">Adicionar janela</button></div></div>
+<div class="acoes"><button id="aEx" type="button">Ver exemplo de cozinha</button><button id="aX" type="button">Cancelar</button><button id="aOk" type="button" class="pri">Usar este ambiente</button></div></div></dialog>
+
+<dialog id="dEsp"><form id="fEsp"><h2>Módulo com medidas especiais</h2>
+<div class="aviso"><b>O valor deve ser consultado.</b>Módulos especiais entram no orçamento com “?”. A fábrica informa o preço e confirma se consegue produzir nessas medidas.</div>
+<p id="sBase" hidden></p><label id="sModelo">Modelo<select id="sM"></select></label>
+<div class="tres"><label>Largura (cm)<input id="sW" type="number" inputmode="numeric" min="5" max="400" required></label><label>Altura (cm)<input id="sH" type="number" inputmode="numeric" min="5" max="400" required></label><label>Profundidade (cm)<input id="sD" type="number" inputmode="numeric" min="5" max="250" required></label></div>
+<label id="sLug">Onde fica<select id="sL"><option value="B">Embaixo, apoiado</option><option value="T">No alto, aéreo</option></select></label>
+<label>Descrição para a fábrica<textarea id="sN" rows="2" maxlength="160" placeholder="Ex.: recorte para a coluna, prateleira extra"></textarea></label>
+<div class="acoes"><button id="sX" type="button">Cancelar</button><button id="sOk" class="pri">Colocar no ambiente</button></div></form></dialog>
+
+<dialog id="dEnv"><form id="fEnv"><h2>Enviar para o representante</h2>
+<div class="aviso"><b>Este não é um orçamento definitivo.</b>O valor é uma ordem de grandeza. Renan Richa recebe o seu projeto, a fábrica confirma medidas e preços, e ele retorna com as próximas etapas da compra.</div>
+<label>Seu nome<input id="cN" required autocomplete="name"></label>
+<div class="par"><label>Seu telefone com DDD<input id="cT" required type="tel" autocomplete="tel"></label><label>Cidade e bairro da entrega<input id="cC" required></label></div>
+<label>Observações<textarea id="cO" rows="2" placeholder="Prazo, eletrodomésticos, dúvidas"></textarea></label>
+<label class="chk"><input id="cK" type="checkbox" required>Entendi que o valor é estimado e depende de confirmação da fábrica.</label>
+<div class="acoes"><button type="button" id="eX">Voltar ao projeto</button><button class="pri">Preparar pedido</button></div></form>
+<div id="ePronto" class="g" hidden><h2>Pedido pronto para enviar</h2><p>O WhatsApp abre com o pedido escrito. Toque em enviar na conversa para ele chegar ao Renan.</p><p id="eG" class="aviso" hidden>Seu pedido é grande e o WhatsApp pode cortar o texto. Copie o pedido antes, para poder colar na conversa.</p><div id="previa"></div><div class="acoes"><button id="eV" type="button">Corrigir dados</button><button id="eC" type="button">Copiar pedido</button><a id="eW" class="pri" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></div><p style="font-size:13px;color:var(--mut)">Se o WhatsApp não abrir, copie o pedido e envie para <span id="eN"></span>.</p></div></dialog>
+
+<dialog id="dCod"><div class="g"><h2>Salvar ou abrir projeto</h2><p>O projeto fica salvo neste navegador. Para abrir em outro aparelho, use o código.</p><label>Código deste projeto<textarea id="kC" rows="3" readonly></textarea></label><div class="acoes"><button id="kCp" type="button">Copiar código</button></div><label>Abrir outro projeto<textarea id="kA" rows="3" placeholder="Cole aqui o código, ou o pedido inteiro recebido no WhatsApp"></textarea></label><div class="acoes"><button id="kNv" type="button">Começar do zero</button><button id="kX" type="button">Fechar</button><button id="kAb" type="button" class="pri">Abrir projeto</button></div></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="catalogo.js"></script><script src="app.js"></script>
+</body></html>
